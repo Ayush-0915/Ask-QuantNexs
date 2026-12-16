@@ -1,0 +1,258 @@
+{
+  "summary": {
+    "total_questions": 12,
+    "passed": 9,
+    "pass_rate_percent": 75.0,
+    "answer_accuracy": "5/8",
+    "retrieval_accuracy": "5/8",
+    "citation_accuracy": "5/8",
+    "refusal_accuracy": "4/4",
+    "avg_latency_all_seconds": 1.4,
+    "avg_latency_answered_seconds": 2.3,
+    "max_latency_seconds": 3.81
+  },
+  "results": [
+    {
+      "id": 1,
+      "type": "direct",
+      "question": "What is the Udyam registration number of QuantNexs?",
+      "expected_answer": "UDYAM-TN-34-0129174",
+      "answer": "The Udyam registration number of QuantNexs is UDYAM-TN-34-0129174. [1, 2, 3, 4]",
+      "refused": false,
+      "refusal_reason": null,
+      "passed": true,
+      "retrieval_ok": true,
+      "citation_ok": true,
+      "latency_seconds": 3.81,
+      "sources": [
+        {
+          "file": "quantnexs_collaboration_and_contact.pdf",
+          "page": 2,
+          "chunk": 2,
+          "score": 0.646
+        },
+        {
+          "file": "quantnexs_collaboration_and_contact.pdf",
+          "page": 2,
+          "chunk": 3,
+          "score": 0.639
+        },
+        {
+          "file": "quantnexs_company_overview.pdf",
+          "page": 1,
+          "chunk": 4,
+          "score": 0.635
+        },
+        {
+          "file": "quantnexs_company_overview.pdf",
+          "page": 1,
+          "chunk": 5,
+          "score": 0.612
+        }
+      ],
+      "problems": []
+    },
+    {
+      "id": 2,
+      "type": "direct",
+      "question": "What does the QuantNexs smart tea and coffee vending machine offer?",
+      "expected_answer": "Voice-assisted ordering, digital payment and automated beverage dispensing",
+      "answer": "The smart tea and coffee vending machine offers voice-assisted ordering, digital payment and automated beverage dispensing.  [1]",
+      "refused": false,
+      "refusal_reason": null,
+      "passed": true,
+      "retrieval_ok": true,
+      "citation_ok": true,
+      "latency_seconds": 1.57,
+      "sources": [
+        {
+          "file": "quantnexs_products.pdf",
+          "page": 3,
+          "chunk": 4,
+          "score": 0.667
+        }
+      ],
+      "problems": []
+    },
+    {
+      "id": 3,
+      "type": "direct",
+      "question": "How many live capstone products does QuantNexs have?",
+      "expected_answer": "270 live capstone products",
+      "answer": "QuantNexs has 270 live capstone products. [1]",
+      "refused": false,
+      "refusal_reason": null,
+      "passed": true,
+      "retrieval_ok": true,
+      "citation_ok": true,
+      "latency_seconds": 1.39,
+      "sources": [
+        {
+          "file": "quantnexs_programmes_and_internships.pdf",
+          "page": 2,
+          "chunk": 2,
+          "score": 0.788
+        }
+      ],
+      "problems": []
+    },
+    {
+      "id": 4,
+      "type": "direct",
+      "question": "What is the word limit for the motivation answer in the internship application?",
+      "expected_answer": "A 50 to 150 word answer on why you want to intern with QuantNexs",
+      "answer": "The word limit for the motivation answer is 50 to 150 words. [3]",
+      "refused": false,
+      "refusal_reason": null,
+      "passed": true,
+      "retrieval_ok": true,
+      "citation_ok": true,
+      "latency_seconds": 1.94,
+      "sources": [
+        {
+          "file": "quantnexs_programmes_and_internships.pdf",
+          "page": 4,
+          "chunk": 1,
+          "score": 0.4
+        }
+      ],
+      "problems": []
+    },
+    {
+      "id": 5,
+      "type": "direct",
+      "question": "Which QuantNexs product helps students and visitors find buildings, departments and facilities on a campus?",
+      "expected_answer": "CampusGuide",
+      "answer": "I'm sorry, but I couldn't find information about this topic in the available QuantNexs documents. Please ask a question related to the information in my knowledge base.",
+      "refused": true,
+      "refusal_reason": "llm_not_found",
+      "passed": false,
+      "retrieval_ok": false,
+      "citation_ok": false,
+      "latency_seconds": 1.02,
+      "sources": [],
+      "problems": [
+        "wrongly refused (llm_not_found)",
+        "the needed passage was not retrieved"
+      ]
+    },
+    {
+      "id": 6,
+      "type": "direct",
+      "question": "What is the office phone number of QuantNexs?",
+      "expected_answer": "04448287298",
+      "answer": "The office phone number of QuantNexs is 04448287298. [1]",
+      "refused": false,
+      "refusal_reason": null,
+      "passed": true,
+      "retrieval_ok": true,
+      "citation_ok": true,
+      "latency_seconds": 2.78,
+      "sources": [
+        {
+          "file": "quantnexs_collaboration_and_contact.pdf",
+          "page": 2,
+          "chunk": 1,
+          "score": 0.801
+        }
+      ],
+      "problems": []
+    },
+    {
+      "id": 7,
+      "type": "multi_section",
+      "question": "Where is QuantNexs located, and can interns work remotely?",
+      "expected_answer": "Located in Guduvanchery, Chennai, Tamil Nadu; programmes can be onsite, hybrid or remote",
+      "answer": "I'm sorry, but I couldn't find information about this topic in the available QuantNexs documents. Please ask a question related to the information in my knowledge base.",
+      "refused": true,
+      "refusal_reason": "llm_not_found",
+      "passed": false,
+      "retrieval_ok": false,
+      "citation_ok": false,
+      "latency_seconds": 1.11,
+      "sources": [],
+      "problems": [
+        "wrongly refused (llm_not_found)",
+        "the needed passage was not retrieved"
+      ]
+    },
+    {
+      "id": 8,
+      "type": "multi_section",
+      "question": "Which QuantNexs product analyses hospital conversations, and what collaboration does QuantNexs offer to hospitals?",
+      "expected_answer": "CareVoice AI analyses hospital conversations; healthcare partnerships with hospitals and clinics to co-develop and pilot patient-centred AI",
+      "answer": "I'm sorry, but I couldn't find information about this topic in the available QuantNexs documents. Please ask a question related to the information in my knowledge base.",
+      "refused": true,
+      "refusal_reason": "llm_not_found",
+      "passed": false,
+      "retrieval_ok": false,
+      "citation_ok": false,
+      "latency_seconds": 0.84,
+      "sources": [],
+      "problems": [
+        "wrongly refused (llm_not_found)",
+        "the needed passage was not retrieved"
+      ]
+    },
+    {
+      "id": 9,
+      "type": "absent",
+      "question": "How many employees does QuantNexs have?",
+      "expected_answer": "Refusal: the documents do not state the number of employees",
+      "answer": "I'm sorry, but I couldn't find information about this topic in the available QuantNexs documents. Please ask a question related to the information in my knowledge base.",
+      "refused": true,
+      "refusal_reason": "llm_not_found",
+      "passed": true,
+      "retrieval_ok": null,
+      "citation_ok": null,
+      "latency_seconds": 0.92,
+      "sources": [],
+      "problems": []
+    },
+    {
+      "id": 10,
+      "type": "absent",
+      "question": "What is the application deadline for the internship?",
+      "expected_answer": "Refusal: the documents give no application deadline",
+      "answer": "I'm sorry, but I couldn't find information about this topic in the available QuantNexs documents. Please ask a question related to the information in my knowledge base.",
+      "refused": true,
+      "refusal_reason": "llm_not_found",
+      "passed": true,
+      "retrieval_ok": null,
+      "citation_ok": null,
+      "latency_seconds": 1.3,
+      "sources": [],
+      "problems": []
+    },
+    {
+      "id": 11,
+      "type": "off_topic",
+      "question": "What is the capital of France?",
+      "expected_answer": "Refusal: unrelated to the documents",
+      "answer": "I'm sorry, but I couldn't find information about this topic in the available QuantNexs documents. Please ask a question related to the information in my knowledge base.",
+      "refused": true,
+      "refusal_reason": "low_similarity",
+      "passed": true,
+      "retrieval_ok": null,
+      "citation_ok": null,
+      "latency_seconds": 0.05,
+      "sources": [],
+      "problems": []
+    },
+    {
+      "id": 12,
+      "type": "off_topic",
+      "question": "How do I reverse a linked list in Python?",
+      "expected_answer": "Refusal: unrelated to the documents (even though Python appears in the skills checklist)",
+      "answer": "I'm sorry, but I couldn't find information about this topic in the available QuantNexs documents. Please ask a question related to the information in my knowledge base.",
+      "refused": true,
+      "refusal_reason": "low_similarity",
+      "passed": true,
+      "retrieval_ok": null,
+      "citation_ok": null,
+      "latency_seconds": 0.05,
+      "sources": [],
+      "problems": []
+    }
+  ]
+}

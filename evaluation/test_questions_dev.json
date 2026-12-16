@@ -1,0 +1,110 @@
+﻿[
+  {
+    "id": 1,
+    "type": "direct",
+    "question": "What is the Udyam registration number of QuantNexs?",
+    "expected_answer": "UDYAM-TN-34-0129174",
+    "must_contain": ["UDYAM-TN-34-0129174"],
+    "evidence": ["UDYAM-TN-34-0129174"],
+    "should_refuse": false
+  },
+  {
+    "id": 2,
+    "type": "direct",
+    "question": "What does the QuantNexs smart tea and coffee vending machine offer?",
+    "expected_answer": "Voice-assisted ordering, digital payment and automated beverage dispensing",
+    "must_contain": ["voice", "payment", "dispens"],
+    "evidence": ["voice-assisted ordering", "automated beverage dispensing"],
+    "should_refuse": false
+  },
+  {
+    "id": 3,
+    "type": "direct",
+    "question": "How many live capstone products does QuantNexs have?",
+    "expected_answer": "270 live capstone products",
+    "must_contain": ["270"],
+    "evidence": ["270 live capstone products"],
+    "should_refuse": false
+  },
+  {
+    "id": 4,
+    "type": "direct",
+    "question": "What is the word limit for the motivation answer in the internship application?",
+    "expected_answer": "A 50 to 150 word answer on why you want to intern with QuantNexs",
+    "must_contain": ["50 to 150"],
+    "evidence": ["50 to 150 word answer"],
+    "should_refuse": false
+  },
+  {
+    "id": 5,
+    "type": "direct",
+    "question": "Which QuantNexs product helps students and visitors find buildings, departments and facilities on a campus?",
+    "expected_answer": "CampusGuide",
+    "must_contain": ["CampusGuide"],
+    "evidence": ["helps students and visitors find buildings"],
+    "should_refuse": false
+  },
+  {
+    "id": 6,
+    "type": "direct",
+    "question": "What is the office phone number of QuantNexs?",
+    "expected_answer": "04448287298",
+    "must_contain": ["04448287298"],
+    "evidence": ["Office phone: 04448287298"],
+    "should_refuse": false
+  },
+  {
+    "id": 7,
+    "type": "multi_section",
+    "question": "Where is QuantNexs located, and can interns work remotely?",
+    "expected_answer": "Located in Guduvanchery, Chennai, Tamil Nadu; programmes can be onsite, hybrid or remote",
+    "must_contain": ["Guduvanchery", "remote"],
+    "evidence": ["located in Guduvanchery", "hybrid or remote"],
+    "should_refuse": false
+  },
+  {
+    "id": 8,
+    "type": "multi_section",
+    "question": "Which QuantNexs product analyses hospital conversations, and what collaboration does QuantNexs offer to hospitals?",
+    "expected_answer": "CareVoice AI analyses hospital conversations; healthcare partnerships with hospitals and clinics to co-develop and pilot patient-centred AI",
+    "must_contain": ["CareVoice", "partnership"],
+    "evidence": ["CareVoice AI analyses hospital conversations", "Healthcare partnerships"],
+    "should_refuse": false
+  },
+  {
+    "id": 9,
+    "type": "absent",
+    "question": "How many employees does QuantNexs have?",
+    "expected_answer": "Refusal: the documents do not state the number of employees",
+    "must_contain": [],
+    "evidence": [],
+    "should_refuse": true
+  },
+  {
+    "id": 10,
+    "type": "absent",
+    "question": "What is the application deadline for the internship?",
+    "expected_answer": "Refusal: the documents give no application deadline",
+    "must_contain": [],
+    "evidence": [],
+    "should_refuse": true
+  },
+  {
+    "id": 11,
+    "type": "off_topic",
+    "question": "What is the capital of France?",
+    "expected_answer": "Refusal: unrelated to the documents",
+    "must_contain": [],
+    "evidence": [],
+    "should_refuse": true
+  },
+  {
+    "id": 12,
+    "type": "off_topic",
+    "question": "How do I reverse a linked list in Python?",
+    "expected_answer": "Refusal: unrelated to the documents (even though Python appears in the skills checklist)",
+    "must_contain": [],
+    "evidence": [],
+    "should_refuse": true
+  }
+]
