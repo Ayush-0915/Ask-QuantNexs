@@ -77,9 +77,10 @@ div[data-testid="stBottomBlockContainer"]{
 /* ---------- hero ---------- */
 .titlerow{display:flex; align-items:center; gap:12px 16px; flex-wrap:wrap;}
 .display{
-  font-family:var(--disp); font-weight:800; letter-spacing:-.04em; line-height:.98;
+  font-family:var(--disp) !important; font-weight:800 !important; letter-spacing:-.04em; line-height:.98;
   font-size:clamp(2.2rem, 7vw, 4.2rem); margin:0; color:var(--ink);
 }
+.display strong, .sb-brand strong{font-family:var(--disp) !important; font-weight:800 !important;}
 .hl{background:linear-gradient(transparent 58%, var(--lime) 58%, var(--lime) 92%, transparent 92%); padding:0 6px;}
 .sticker{
   display:inline-block; font-family:var(--mono); font-weight:500; font-size:.78rem; text-transform:uppercase;
@@ -331,7 +332,7 @@ def render_header(pipeline):
     st.markdown(
         flat(f"""
         <div class="ticker"><div class="track">{items}{items}{items}{items}</div></div>
-        <div class="titlerow"><h1 class="display">ask <span class="hl">quantnexs</span></h1>
+        <div class="titlerow"><h1 class="display"><strong>Ask <span class="hl">Quantnexs</span></strong></h1>
         <span class="sticker s1">RAG bot</span><span class="sticker s2">docs only</span></div>
         <p class="sub">Ask anything about QuantNexs. I answer from the company documents and show the exact
         passage I used. If it is not in the docs, I will say so.</p>
@@ -345,7 +346,7 @@ def render_header(pipeline):
 def render_sidebar(pipeline):
     with st.sidebar:
         st.markdown(
-            '<div class="sb-brand">ask <span>quantnexs</span></div>',
+            '<div class="sb-brand"><strong>Ask <span>Quantnexs</span></strong></div>',
             unsafe_allow_html=True,
         )
 
