@@ -56,7 +56,7 @@ flowchart LR
     direction LR
     I["Question"] --> J["Clean query<br/>retrieve top 6"] --> K{"Best score<br/>at least 0.24?"}
     K -- "no" --> X1["Refuse politely<br/>(no LLM call)"]
-    K -- "yes" --> L["Gemma 2 9B<br/>answer only from the chunks<br/>cite each fact as n"]
+    K -- "yes" --> L["LLM (Ollama or Groq)<br/>answer only from the chunks<br/>cite each fact as n"]
     L --> M{"Answer found<br/>in the chunks?"}
     M -- "no" --> X2["Refuse politely"]
     M -- "yes" --> S["Answer + cited<br/>source chunks"]
@@ -75,69 +75,90 @@ The threshold was calibrated on 20 valid and 15 invalid questions (lowest valid 
 
 ## Run it
 
-The app supports **two modes** automatically from `src/llm.py`:
-- **Online / Free API mode (Streamlit Cloud or local):** if `GROQ_API_KEY` is set (via environment variable or `.streamlit/secrets.toml`), it uses Groq's free API (`openai/gpt-oss-20b`).
-- **Local mode (default):** if `GROQ_API_KEY` is not set, it uses **Ollama** (`gemma2:9b`) on your machine with no API key.
+The app runs from a single codebase (`src/llm.py`) and automatically picks the backend:
+- **Hosted / Online mode (free Groq API):** when `GROQ_API_KEY` is set (via Streamlit Secrets or an environment variable), it uses **Groq** (`openai/gpt-oss-20b` by default) — no local GPU needed.
+- **Local mode (Ollama, default):** when `GROQ_API_KEY` is not set, it uses **Ollama** (`gemma2:9b`) on your machine with no API key.
 
-### Option A: Host on Streamlit Community Cloud (Free Groq API)
+The active backend and model are shown in the app header and sidebar.
 
-1. Get a free API key from [console.groq.com](https://console.groq.com/keys).
-2. Push this repository to GitHub (the prebuilt index in `data/vectorstore/` is already included).
-3. Go to [share.streamlit.io](https://share.streamlit.io), click **New app**, select your repo/branch, and set **Main file path** to `app.py`.
-4. Open **App settings -> Secrets** and add:
-   ```toml
-   GROQ_API_KEY = "gsk_your_free_groq_api_key_here"
-   ```
-5. Click **Deploy**.
+### Option A: Host online on Streamlit Community Cloud (Free Groq API)
 
-### Option B: Run locally (Ollama or Groq)
+1. **Get a free Groq API key** (no credit card required):
+   - Go to [console.groq.com](https://console.groq.com) and sign in with Google, GitHub, or email.
+   - Open **API Keys** ([console.groq.com/keys](https://console.groq.com/keys)) → **Create API Key** → copy the key (starts with `gsk_...`).
+2. **Push this repository to GitHub** (the prebuilt FAISS index in `data/vectorstore/` is already included, so the app boots immediately).
+3. **Deploy on Streamlit Community Cloud**:
+   - Go to [share.streamlit.io](https://share.streamlit.io) and click **New app**.
+   - Select your GitHub repository and branch, and set **Main file path** to `app.py`.
+   - Click **Advanced settings** → **Secrets** (or after deploying: **Manage app → ⋮ → Settings → Secrets**) and paste:
+     ```toml
+     GROQ_API_KEY = "gsk_your_copied_key_here"
+     ```
+   - Click **Save** and **Deploy**.
+
+### Option B: Run locally with Python (Ollama or Groq)
 
 Requirements: Python 3.11+, and either [Ollama](https://ollama.com) (about 8 GB GPU VRAM or sufficient RAM for CPU) or a free `GROQ_API_KEY`.
 
-```powershell
-git clone https://github.com/Ayush-0915/Ask-QuantNexs.git
-cd Ask-QuantNexs
+1. **Clone and install dependencies:**
+   ```powershell
+   git clone https://github.com/Ayush-0915/Ask-QuantNexs.git
+   cd Ask-QuantNexs
 
-python -m venv venv
-venv\Scripts\activate
-pip install -r requirements.txt
+   python -m venv venv
+   venv\Scripts\activate        # macOS/Linux: source venv/bin/activate
+   pip install -r requirements.txt
+   ```
 
-# 1) Local Ollama mode (no API key needed):
-ollama pull gemma2:9b
+2. **Choose your LLM backend:**
+   - **Local Ollama (no API key required):**
+     ```powershell
+     ollama pull gemma2:9b
+     ```
+   - **Or Groq API locally (skip Ollama):**
+     Copy `.streamlit\secrets.toml.example` to `.streamlit\secrets.toml` and paste your `GROQ_API_KEY`, or set it in your terminal:
+     ```powershell
+     $env:GROQ_API_KEY="gsk_your_copied_key_here"   # macOS/Linux: export GROQ_API_KEY="gsk_..."
+     ```
 
-# OR 2) Free Groq API mode locally (skip Ollama):
-# copy .streamlit\secrets.toml.example to .streamlit\secrets.toml and paste your key,
-# or set: $env:GROQ_API_KEY="gsk_..."
+3. **(Optional) Rebuild the vector index from `data/documents`:**
+   ```powershell
+   python -c "from src.vector_store import build_and_save; build_and_save()"
+   ```
 
-# (optional) rebuild the vector index from data/documents
-python -c "from src.vector_store import build_and_save; build_and_save()"
-
-# start the app
-streamlit run app.py
-```
+4. **Start the app:**
+   ```powershell
+   streamlit run app.py
+   ```
+   Open **http://localhost:8501** in your browser.
 
 ### Option C: Run locally with Docker
 
-**1. Full local stack (`app` + `ollama` containers):**
+Requirements: [Docker Desktop](https://www.docker.com/products/docker-desktop/) (or Docker Engine with Docker Compose).
 
-```powershell
-# Builds the app, starts Ollama, pulls gemma2:9b (first run only), and serves on port 8501
-docker compose up --build
-```
+1. **Full local stack (`app` + `ollama` containers, no local Python/Ollama install needed):**
+   ```powershell
+   git clone https://github.com/Ayush-0915/Ask-QuantNexs.git
+   cd Ask-QuantNexs
 
-Open **http://localhost:8501**. Models are saved in the `ollama_data` Docker volume, and uploaded PDFs/index updates persist in `./data`. If you have an NVIDIA GPU configured for Docker, uncomment the `deploy:` GPU block in `docker-compose.yml`.
+   # Builds the app, starts Ollama, pulls gemma2:9b (first run only), and serves on port 8501
+   docker compose up --build
+   ```
+   - Open **http://localhost:8501**.
+   - Models are persisted in the `ollama_data` Docker volume, and `./data` is mounted so uploaded PDFs and rebuilt indexes persist.
+   - To enable NVIDIA GPU passthrough inside Docker, uncomment the `deploy:` block in `docker-compose.yml`.
+   - Stop with `Ctrl+C` or `docker compose down`.
 
-**2. App container only (using Ollama already installed on your PC, or Groq):**
+2. **App container only (connect to Ollama already running on your PC, or use Groq):**
+   ```powershell
+   docker build -t ask-quantnexs .
 
-```powershell
-docker build -t ask-quantnexs .
+   # Use Ollama installed on your host machine:
+   docker run --rm -p 8501:8501 -e OLLAMA_URL=http://host.docker.internal:11434 ask-quantnexs
 
-# Connect to Ollama running on your host machine:
-docker run --rm -p 8501:8501 -e OLLAMA_URL=http://host.docker.internal:11434 ask-quantnexs
-
-# Or use Groq API inside Docker:
-docker run --rm -p 8501:8501 -e GROQ_API_KEY=gsk_your_key_here ask-quantnexs
-```
+   # Or use the free Groq API inside Docker:
+   docker run --rm -p 8501:8501 -e GROQ_API_KEY=gsk_your_copied_key_here ask-quantnexs
+   ```
 
 You can also upload PDFs and rebuild the index from the app's sidebar ("Manage documents").
 
