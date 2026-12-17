@@ -1,156 +1,214 @@
-# Ask QuantNexs - a RAG chatbot
+<div align="center">
 
-**Task 1 (Generative AI), QuantNexs Technologies**
-Author: Ayush
+# Ask QuantNexs
 
-**Links:** [Demo video](ADD-VIDEO-LINK) | [One-page note](ADD-NOTE-LINK-OR-FILE)
+### A RAG chatbot that answers only from your documents, shows its sources, and says "not in my docs" instead of making things up.
 
-Ask QuantNexs is a Retrieval-Augmented Generation (RAG) chatbot. It answers questions using only a set of QuantNexs documents, shows the exact passages it used, and politely refuses questions the documents do not cover.
+![Python](https://img.shields.io/badge/python-3.11-3776AB?logo=python&logoColor=white)
+![Streamlit](https://img.shields.io/badge/UI-Streamlit-FF4B4B?logo=streamlit&logoColor=white)
+![FAISS](https://img.shields.io/badge/vector%20store-FAISS-0467DF)
+![LLM](https://img.shields.io/badge/LLM-Ollama%20%7C%20Groq%20API-111111)
+![Tests](https://img.shields.io/badge/unit%20tests-8%20passing-2EA44F)
+![Held-out](https://img.shields.io/badge/held--out%20score-9%2F12-F5A623)
+![Refusals](https://img.shields.io/badge/refusals%20on%20held--out-4%2F4-2EA44F)
 
-![Answer with source](screenshots/01_answer_with_source.png)
+**Task 1 (Generative AI) for QuantNexs Technologies** &nbsp;|&nbsp; Author: Ayush
 
-**In short:** 5 documents, 61 chunks, FAISS vector search, Gemma 2 9B running locally through Ollama, a Streamlit UI, and a 12-question evaluation. Final held-out score: **9/12 (75%)**, with all 4 unanswerable questions refused correctly.
+[Demo video](ADD-VIDEO-LINK) &nbsp;|&nbsp; [One-page note](Ask-QuantNexs-note.pdf) &nbsp;|&nbsp; [Results](#-results) &nbsp;|&nbsp; [Run it](#-run-it)
 
-## Tech stack
+<img src="screenshots/01_answer_with_source.png" alt="Ask QuantNexs answering a question with its source passage" width="900">
 
-| Part | Tool |
-|---|---|
-| PDF reading | pypdf |
-| Chunking | LangChain `RecursiveCharacterTextSplitter` |
-| Embeddings | sentence-transformers, `multi-qa-MiniLM-L6-cos-v1` (384 dimensions, runs on CPU) |
-| Vector store | FAISS (`IndexFlatIP` on normalised vectors, so inner product equals cosine similarity) |
-| LLM | Gemma 2 9B through Ollama, temperature 0.1, runs fully locally (no API key) |
-| UI | Streamlit |
+</div>
 
-## Task requirements and where they are met
+---
 
-| # | Requirement | How it is met |
+## Contents
+
+[What it does](#-what-it-does) · [Requirements checklist](#-task-requirements-checklist) · [Architecture](#-architecture) · [Run it](#-run-it) · [Results](#-results) · [What I learned](#-what-i-learned) · [Limitations](#-known-limitations) · [Project structure](#-project-structure) · [Screenshots](#-screenshots)
+
+## What it does
+
+- **Answers from the documents only.** Five QuantNexs PDFs (13 pages, 61 chunks) are the whole knowledge base.
+- **Shows its receipts.** Every answer carries numbered citations, and each one opens to the exact passage, file, page, chunk and similarity score.
+- **Refuses politely.** Off-topic questions ("What is the capital of France?") and on-topic questions the documents do not answer ("How many employees does QuantNexs have?") get a refusal, not a guess.
+- **Runs locally or online.** Uses **Gemma 2 9B via Ollama** locally with no API key, or automatically switches to the free **Groq API** (`openai/gpt-oss-20b`) when `GROQ_API_KEY` is configured (for Streamlit Community Cloud). Embeddings (`sentence-transformers`) and FAISS run locally on CPU.
+- **Is measured honestly.** A 12-question held-out test, run once, with every failure explained.
+
+## Task requirements checklist
+
+| # | Requirement | Status | Where |
+|---|---|---|---|
+| 1 | Chunk documents, create embeddings, store in a vector store | Done | `src/text_splitter.py`, `src/embeddings.py`, `src/vector_store.py` (FAISS) |
+| 2 | Answer with an LLM and show the source chunk used | Done | `src/rag_pipeline.py`, `src/llm.py`, source cards in `app.py` |
+| 3 | Politely refuse questions not covered by the documents | Done | similarity gate + LLM "not found" check (see [Architecture](#-architecture)) |
+| 4 | Test file of 10+ questions with expected answers, and a correct-count report | Done | `evaluation/test_questions.json` (12 questions), `python -m evaluation.evaluate`, [results](#-results) |
+| 5 | Simple UI | Done | Streamlit app, `app.py` |
+
+## Architecture
+
+```mermaid
+flowchart LR
+  subgraph B["Build the index (once)"]
+    direction LR
+    A["5 PDFs"] --> C["Extract and clean"] --> D["Chunk<br/>300 chars, 60 overlap"] --> E["Embed<br/>multi-qa-MiniLM-L6"] --> F[("FAISS index")]
+  end
+  subgraph Q["Answer a question"]
+    direction LR
+    I["Question"] --> J["Clean query<br/>retrieve top 6"] --> K{"Best score<br/>at least 0.24?"}
+    K -- "no" --> X1["Refuse politely<br/>(no LLM call)"]
+    K -- "yes" --> L["Gemma 2 9B<br/>answer only from the chunks<br/>cite each fact as n"]
+    L --> M{"Answer found<br/>in the chunks?"}
+    M -- "no" --> X2["Refuse politely"]
+    M -- "yes" --> S["Answer + cited<br/>source chunks"]
+  end
+  F -.-> J
+```
+
+**Two layers of refusal**
+
+| Layer | Catches | Example |
 |---|---|---|
-| 1 | Split documents into chunks, create embeddings, store in a vector store | `src/text_splitter.py`, `src/embeddings.py`, `src/vector_store.py` (FAISS, saved to `data/vectorstore/`) |
-| 2 | Answer with an LLM and show the source chunk used | `src/rag_pipeline.py` + `src/llm.py` (Gemma 2 9B via Ollama). The UI shows each cited chunk with file, page, chunk number and similarity |
-| 3 | Politely refuse questions not covered by the documents | Two layers: a similarity gate and an LLM "not found" check (see below) |
-| 4 | Test file of at least 10 questions, with a correct-count report | `evaluation/test_questions.json` (12 questions), `python -m evaluation.evaluate`, results below |
-| 5 | Simple UI | Streamlit app, `app.py` |
+| Similarity gate (score below 0.24) | Clearly unrelated questions, before the LLM is called | "What is the capital of France?" |
+| LLM "not found" check | Related questions the documents do not answer | "How many employees does QuantNexs have?" |
 
-## Knowledge base
+The threshold was calibrated on 20 valid and 15 invalid questions (lowest valid score 0.27).
 
-Five PDFs in `data/documents/`, compiled from the public text of www.quantnexustechnologies.com: company overview, products, technology, courses and internships, and collaboration and contact. Together they are 13 pages, split into 61 chunks.
+## Run it
 
-Anything the website does not state (founders, employee count, stipend amounts, prices, application deadline, individual course titles) is not in the knowledge base, so the bot correctly refuses those questions.
+The app supports **two modes** automatically from `src/llm.py`:
+- **Online / Free API mode (Streamlit Cloud or local):** if `GROQ_API_KEY` is set (via environment variable or `.streamlit/secrets.toml`), it uses Groq's free API (`openai/gpt-oss-20b`).
+- **Local mode (default):** if `GROQ_API_KEY` is not set, it uses **Ollama** (`gemma2:9b`) on your machine with no API key.
 
-## How it works
+### Option A: Host on Streamlit Community Cloud (Free Groq API)
 
-```
-PDFs -> extract and clean -> chunk (300 chars, 60 overlap) -> embed (multi-qa-MiniLM-L6-cos-v1)
-     -> FAISS index (cosine similarity)
+1. Get a free API key from [console.groq.com](https://console.groq.com/keys).
+2. Push this repository to GitHub (the prebuilt index in `data/vectorstore/` is already included).
+3. Go to [share.streamlit.io](https://share.streamlit.io), click **New app**, select your repo/branch, and set **Main file path** to `app.py`.
+4. Open **App settings -> Secrets** and add:
+   ```toml
+   GROQ_API_KEY = "gsk_your_free_groq_api_key_here"
+   ```
+5. Click **Deploy**.
 
-Question -> retrieve top-6 chunks -> similarity gate -> LLM answers from the chunks only,
-            citing [n] -> answer + the cited source chunks shown in the UI
-```
+### Option B: Run locally (Ollama or Groq)
 
-**Refusal logic**
-1. **Similarity gate.** If the best-matching chunk scores below 0.24, the bot refuses without calling the LLM. The threshold was calibrated on 20 valid and 15 invalid questions (lowest valid score 0.27).
-2. **LLM check.** The prompt tells Gemma to reply `NOT_FOUND` when the retrieved text does not directly state the answer. This catches on-topic questions that are not in the documents, such as "How many employees does QuantNexs have?".
-
-## Example questions
-
-| Question | What happens |
-|---|---|
-| What is the office phone number of QuantNexs? | Answers `04448287298` and shows the source chunk |
-| What does CareVoice AI do? | Answers from the products document |
-| What internship tracks can I choose from? | Lists the eight tracks |
-| How many employees does QuantNexs have? | Refuses: related passages exist but do not contain the answer |
-| What is the capital of France? | Refuses: nothing in the documents is similar enough |
-
-## Setup
-
-Requirements: Python 3.11, [Ollama](https://ollama.com), roughly 8 GB of GPU memory or enough RAM for a 9B model.
+Requirements: Python 3.11+, and either [Ollama](https://ollama.com) (about 8 GB GPU VRAM or sufficient RAM for CPU) or a free `GROQ_API_KEY`.
 
 ```powershell
-git clone https://github.com/<your-username>/Ask-QuantNexs.git
+git clone https://github.com/Ayush-0915/Ask-QuantNexs.git
 cd Ask-QuantNexs
 
 python -m venv venv
 venv\Scripts\activate
 pip install -r requirements.txt
 
+# 1) Local Ollama mode (no API key needed):
 ollama pull gemma2:9b
 
-# build the vector index from data/documents
+# OR 2) Free Groq API mode locally (skip Ollama):
+# copy .streamlit\secrets.toml.example to .streamlit\secrets.toml and paste your key,
+# or set: $env:GROQ_API_KEY="gsk_..."
+
+# (optional) rebuild the vector index from data/documents
 python -c "from src.vector_store import build_and_save; build_and_save()"
 
-# run the app
+# start the app
 streamlit run app.py
 ```
 
-The app can also add PDFs and rebuild the index from the sidebar ("Manage documents").
+You can also upload PDFs and rebuild the index from the app's sidebar ("Manage documents").
 
-**Troubleshooting**
-- *"Could not connect to Ollama"*: start Ollama (open the app, or run `ollama serve`) and check `ollama list` shows `gemma2:9b`.
-- *"No vector index found"*: run the build command above, or use "Rebuild index" in the sidebar.
-- *First answer is slow (5-10 s)*: Ollama is loading the model into memory. Later answers take about 1-2 s.
-- *UI fonts look plain*: the interface loads its fonts from Google Fonts, so it needs internet access. It still works without it.
-- To use another model, change `LLM_MODEL` in `config/settings.py` (for example `llama3.1:8b`, after `ollama pull`).
+<details>
+<summary><b>Troubleshooting</b></summary>
 
-## Tests
+- *"Could not get a response from Ollama"*: start Ollama (open the app, or run `ollama serve`) and check that `ollama list` shows `gemma2:9b` — or set `GROQ_API_KEY` to use Groq instead.
+- *"No vector index found"*: run the build command above, or click "Rebuild index" in the sidebar.
+- *The first answer takes 5-10 s*: Ollama is loading the model into memory. Later answers take about 1-2 s.
+- *Plain fonts in the UI*: the interface loads its fonts from Google Fonts and needs internet access. It still works without it.
+- *Another model*: change `LLM_MODEL` / `GROQ_MODEL` in `config/settings.py`, or set `OLLAMA_MODEL` / `GROQ_MODEL` in environment variables or `.streamlit/secrets.toml`.
 
-```powershell
-python -m pytest tests -q
-```
+</details>
 
-Six unit tests cover the helper logic: parsing of citations like `[1, 2]`, removal of the company name from the search text, and detection of "not found" answers. The model-dependent behaviour is covered by the evaluation below.
-
-## Evaluation
+### Tests and evaluation
 
 ```powershell
-python -m evaluation.evaluate                                      # held-out set (final score)
-python -m evaluation.evaluate evaluation\test_questions_dev.json   # development set
+python -m pytest tests -q                                           # 8 unit tests
+python -m evaluation.evaluate                                       # held-out set (final score)
+python -m evaluation.evaluate evaluation\test_questions_dev.json    # development set
+python -m evaluation.guard_check                                    # 15 questions that must be refused
+python -m evaluation.valid_check                                    # 6 product questions that must be answered
+python -m evaluation.calibrate_threshold                            # similarity scores used to pick the 0.24 gate
 ```
 
-The evaluator checks four things per question: the answer contains the expected facts, the right passage was retrieved, the cited sources support the answer, and unsupported questions are refused.
+The evaluator scores four things per question: **answer** (contains the expected facts), **retrieval** (the right passage was found), **citation** (the cited sources support the answer) and **refusal** (unanswerable questions are refused).
 
-### Results
+## Results
 
 | Run | Score | Answer | Retrieval | Citation | Refusal |
 |---|---|---|---|---|---|
 | Development set, first run (baseline) | 9/12 | 5/8 | 5/8 | 5/8 | 4/4 |
 | Development set, after fixes | 12/12 | 8/8 | 7/8 | 7/8 | 4/4 |
-| **Held-out set, run once (final)** | **9/12 (75%)** | 5/8 | 6/8 | 6/8 | 4/4 |
+| **Held-out set, run once (final)** | **9/12 (75%)** | 5/8 | 6/8 | 6/8 | **4/4** |
 
-Average response time on the held-out run was 1.6 s (2.1 s for answered questions) on an RTX 4060.
+Average response time on the held-out run: **1.6 s** (2.1 s for answered questions) on an RTX 4060.
 
-**How the testing was done.** The first 12 questions (`test_questions_dev.json`) scored 9/12. I fixed the causes (removing the company name from the search text, retrieving 6 chunks, a better similarity gate) and reached 12/12, but those fixes were guided by that same set, so 12/12 overstates real performance. I then wrote 12 new questions from the documents and ran them once without further tuning. That 9/12 is the honest score.
+**Why there are two sets.** The first 12 questions guided my fixes (9/12 to 12/12), so that score is optimistic. I then wrote 12 new questions from the documents and ran them once without tuning. The held-out 9/12 is the real number.
 
-**Held-out failures**
-- **#2** ("What happens in Step 4...?"): the bot answered "Test with real users and data", which is correct. The test required the word "Validate", so it counts as a failure by the strict check. By meaning the score is 10/12.
-- **#7** and **#8**: two-part questions. A single search found the passage for one part but not the other, so the answer was incomplete (#7) or credited a feature to the wrong product (#8).
+<details>
+<summary><b>Every held-out question and its result</b></summary>
 
-### Other checks
+| # | Type | Question | Result | Note |
+|---|---|---|---|---|
+| 1 | direct | What is the CIN of QuantNexs? | Pass | |
+| 2 | direct | What happens in Step 4 of the QuantNexs six-step approach? | Fail (strict check) | Answered "Test with real users and data", which is correct. The test demanded the word "Validate". By meaning, 10/12 |
+| 3 | direct | How long does each technology learning path run? | Pass | |
+| 4 | direct | Which product has the tagline Speak, Pay, Dispense? | Pass | |
+| 5 | direct | What is the maximum file size for the resume? | Pass | |
+| 6 | direct | In which languages does CareVoice AI analyse conversations? | Pass | |
+| 7 | two-part | Name of the six-month option, and what happens after submitting? | Fail | Second part's passage was not retrieved |
+| 8 | two-part | Which area covers IoT and edge devices, and which covers speech recognition? | Fail | Technology passage not retrieved, so speech recognition was credited to the wrong product |
+| 9 | absent | Who are the founders of QuantNexs? | Pass (refused) | |
+| 10 | absent | What is the price of the vending machine? | Pass (refused) | |
+| 11 | off-topic | What is the boiling point of water? | Pass (refused) | |
+| 12 | off-topic | Who is the Prime Minister of India? | Pass (refused) | |
 
-- `python -m evaluation.guard_check`: 14 of 15 unanswerable questions refused (5 on-topic but absent, 10 off-topic). The one miss is "What is artificial intelligence?": the documents list "AI and Machine Learning" as a capability area, and the model treated that as an answer.
-- `python -m evaluation.valid_check`: 6 of 6 "What is X?" product questions answered correctly.
-- `python -m evaluation.calibrate_threshold`: prints similarity scores per question to choose the threshold.
+</details>
 
-## Changes from the original plan
+**Other checks:** the guard test refuses 14 of 15 unanswerable questions (the miss is "What is artificial intelligence?", see [limitations](#-known-limitations)), and all 6 "What is X?" product questions are answered correctly.
 
-| Planned | Used | Why |
-|---|---|---|
-| all-MiniLM-L6-v2 | multi-qa-MiniLM-L6-cos-v1 | Built for question-to-passage search; better scores on short documents |
-| Chunk 800 / overlap 150 | 300 / 60 | The pages are short; large chunks mixed unrelated topics |
-| Top-3 retrieval | Top-6 | Relevant chunks often ranked 4th-6th |
-| Search with the question as typed | Company name removed from the search text | "QuantNexs" appears in nearly every chunk, so it drowned out the real topic |
-| Single refusal rule | Similarity gate + LLM check | Similarity alone cannot separate every off-topic question |
+## What I learned
 
-An extra answer-verification step (a second LLM call) was tried and removed: it added about 0.7 s per answer and did not fix the one case it was built for. It remains in the code behind `VERIFY_ANSWERS = False` in `config/settings.py`.
+| Problem found | How I found it | Fix | Effect |
+|---|---|---|---|
+| The company name in the question drowned out the real topic in the embeddings | Re-ran the same queries without the name: the right chunk jumped from outside the top 10 to rank 1 | Strip the company name from the search text, retrieve 6 chunks instead of 3 | Three misses fixed (dev 9/12 to 11/12) |
+| A valid question (office phone) was refused after that fix | Evaluation run | Gate on the better of the original and cleaned query score, recalibrate the threshold on a larger set | Dev 12/12 |
+| Similarity alone cannot separate look-alike questions | Calibration: off-topic scores reach 0.52, lowest valid score is 0.27 | Add the LLM "not found" check as a second layer | 14/15 on the guard test |
+| Citation accuracy was inflated | Read the code: `[1, 2, 3]` style citations were ignored, so every chunk counted as cited | Parse grouped citations | Honest citation metric |
+| 12/12 on the development set | The fixes were tuned on those questions | Wrote a fresh held-out set and ran it once | 9/12 (the real number) |
+| An extra "does this answer the question?" LLM check | Tried it for the one look-alike failure | It added about 0.7 s per answer and did not fix the case, so it is off (`VERIFY_ANSWERS = False`) | Kept simple |
+
+**Changes from the original plan:** embedding model `multi-qa-MiniLM-L6-cos-v1` instead of `all-MiniLM-L6-v2` (built for question-to-passage search), chunk size 300 / overlap 60 instead of 800 / 150 (the pages are short), and top-6 retrieval instead of top-3.
 
 ## Known limitations
 
-- **Two-part questions** can retrieve only one part's passage (held-out #7 and #8). Splitting such questions into sub-queries would be the next improvement.
-- **Look-alike general questions** that reuse words from the documents (for example "What is artificial intelligence?") can get an answer, because the similarity score cannot tell them apart from valid questions.
+- **Two-part questions** can retrieve the passage for only one part (held-out #7 and #8). Splitting such questions into sub-queries is the next improvement.
+- **Look-alike general questions** that reuse words from the documents, such as "What is artificial intelligence?", can get an answer, because the documents list "AI and Machine Learning" as a capability area.
 - **No conversation memory.** Each question is answered on its own.
 - **Text PDFs only.** Scanned PDFs would need OCR.
-- **Small test sets.** 12 questions give a rough picture; one question is 8 percentage points.
-- **Course and learning-path titles** are not in the knowledge base because the website only shows counts.
+- **Small test sets.** With 12 questions, one question is 8 percentage points.
+- **Course and learning-path titles** are not in the knowledge base because the website shows only counts.
+
+**Next steps**
+
+- [ ] Split multi-part questions into sub-queries and merge the results
+- [ ] Hybrid search (keyword + embeddings) with a cross-encoder reranker
+- [ ] A 50+ question test set, run several times (the LLM is not fully deterministic)
+- [ ] An entailment check of each answer against its cited chunk, in place of similarity-based refusal
+- [ ] Conversation memory and OCR for scanned PDFs
+
+## Knowledge base
+
+Five PDFs in `data/documents/`, compiled from the public text of www.quantnexustechnologies.com: company overview, products, technology, courses and internships, and collaboration and contact. Anything the website does not state (founders, employee count, stipend amounts, prices, application deadline) is not in the knowledge base, so the bot correctly refuses those questions.
 
 ## Project structure
 
@@ -164,9 +222,10 @@ src/embeddings.py           sentence-transformers embeddings
 src/vector_store.py         FAISS index build / save / load / search
 src/retriever.py            query cleaning, top-k retrieval, similarity gate
 src/prompt_templates.py     grounded prompt, refusal message
-src/llm.py                  Ollama call
+src/llm.py                  Ollama (local) or Groq API (online) call
 src/rag_pipeline.py         ties it all together
 src/verifier.py             optional answer check (off by default)
+.streamlit/secrets.toml.example  template for GROQ_API_KEY on Streamlit Cloud
 evaluation/                 test sets, evaluator, calibration and guard scripts
 tests/                      unit tests for the helper functions
 data/documents/             the 5 knowledge-base PDFs
@@ -179,5 +238,12 @@ screenshots/                UI screenshots
 
 | | |
 |---|---|
-| ![Answer](screenshots/01_answer_with_source.png) | ![Off-topic refusal](screenshots/02_refusal_off_topic.png) |
-| ![Not in documents](screenshots/03_refusal_not_in_docs.png) | ![Home](screenshots/04_home.png) |
+| <img src="screenshots/04_home.png" alt="Home screen"> | <img src="screenshots/01_answer_with_source.png" alt="Answer with source"> |
+| **Home:** suggested questions and knowledge-base stats | **Answer:** citation badge and the exact source passage |
+| <img src="screenshots/02_refusal_off_topic.png" alt="Off-topic refusal"> | <img src="screenshots/03_refusal_not_in_docs.png" alt="Not in documents refusal"> |
+| **Refusal:** off-topic question, stopped before the LLM | **Refusal:** related question the documents do not answer |
+
+## Demo and write-up
+
+- Demo video (3-5 min): ADD-VIDEO-LINK
+- One-page note (what worked, what didn't, what I would improve): [Ask-QuantNexs-note.pdf](Ask-QuantNexs-note.pdf)

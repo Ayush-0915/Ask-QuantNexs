@@ -21,6 +21,8 @@ TOP_K = 6
 SIMILARITY_THRESHOLD = 0.24   # calibrated on 20 valid and 10 off-topic questions: lowest valid 0.268
 
 # LLM
-LLM_MODEL = "gemma2:9b"
+LLM_MODEL = "gemma2:9b"             # default local Ollama model
+GROQ_MODEL = "openai/gpt-oss-20b"   # default online Groq model (free tier)
+OLLAMA_URL = "http://localhost:11434"
 
 VERIFY_ANSWERS = False

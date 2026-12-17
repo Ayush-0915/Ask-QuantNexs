@@ -9,10 +9,10 @@ from config.settings import (
     CHUNK_SIZE,
     DOCUMENTS_DIR,
     EMBEDDING_MODEL,
-    LLM_MODEL,
     SIMILARITY_THRESHOLD,
     TOP_K,
 )
+from src.llm import label as llm_label
 
 st.set_page_config(page_title="Ask QuantNexs", page_icon=":speech_balloon:", layout="wide")
 
@@ -259,7 +259,7 @@ def render_header(pipeline):
         <p class="sub">Ask anything about QuantNexs. I answer from the company documents and show the exact
         passage I used. If it is not in the docs, I will say so.</p>
         <div class="chips">{status}{chunks}
-        <span class="chip">{html.escape(LLM_MODEL)}</span><span class="chip">FAISS search</span></div>
+        <span class="chip">{html.escape(llm_label())}</span><span class="chip">FAISS search</span></div>
         """),
         unsafe_allow_html=True,
     )
@@ -299,7 +299,7 @@ def render_sidebar(pipeline):
         st.markdown(
             flat(f"""
             <div class="kv"><span>Embeddings</span><span>{html.escape(EMBEDDING_MODEL.split('/')[-1])}</span></div>
-            <div class="kv"><span>LLM</span><span>{html.escape(LLM_MODEL)} (Ollama)</span></div>
+            <div class="kv"><span>LLM</span><span>{html.escape(llm_label())}</span></div>
             <div class="kv"><span>Chunking</span><span>{CHUNK_SIZE} / {CHUNK_OVERLAP} overlap</span></div>
             <div class="kv"><span>Retrieval</span><span>top-{TOP_K}</span></div>
             <div class="kv"><span>Relevance gate</span><span>{SIMILARITY_THRESHOLD}</span></div>
