@@ -1,0 +1,53 @@
+services:
+  ollama:
+    image: ollama/ollama:latest
+    container_name: ask-quantnexs-ollama
+    volumes:
+      - ollama_data:/root/.ollama
+    healthcheck:
+      test: ["CMD", "ollama", "list"]
+      interval: 10s
+      timeout: 5s
+      retries: 10
+      start_period: 10s
+    restart: unless-stopped
+    # Uncomment below if Docker Desktop / Linux has NVIDIA GPU passthrough configured:
+    # deploy:
+    #   resources:
+    #     reservations:
+    #       devices:
+    #         - driver: nvidia
+    #           count: all
+    #           capabilities: [gpu]
+
+  ollama-init:
+    image: ollama/ollama:latest
+    container_name: ask-quantnexs-ollama-init
+    depends_on:
+      ollama:
+        condition: service_healthy
+    environment:
+      OLLAMA_HOST: http://ollama:11434
+    entrypoint: ["/bin/sh", "-c", "ollama pull ${OLLAMA_MODEL:-gemma2:9b}"]
+    restart: "no"
+
+  app:
+    build: .
+    container_name: ask-quantnexs-app
+    depends_on:
+      ollama-init:
+        condition: service_completed_successfully
+    ports:
+      - "8501:8501"
+    environment:
+      OLLAMA_URL: http://ollama:11434
+      OLLAMA_MODEL: ${OLLAMA_MODEL:-gemma2:9b}
+      # Optional: set GROQ_API_KEY to use Groq instead of the Ollama container
+      GROQ_API_KEY: ${GROQ_API_KEY:-}
+    volumes:
+      # Persist any PDFs uploaded or index rebuilds made from the sidebar
+      - ./data:/app/data
+    restart: unless-stopped
+
+volumes:
+  ollama_data:

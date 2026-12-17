@@ -1,0 +1,15 @@
+.git
+.gitignore
+.pytest_cache
+__pycache__
+*.pyc
+venv/
+.venv/
+.streamlit/secrets.toml
+.env
+*.mp4
+*.zip
+screenshots/
+reports/
+tests/
+evaluation/

@@ -116,6 +116,29 @@ python -c "from src.vector_store import build_and_save; build_and_save()"
 streamlit run app.py
 ```
 
+### Option C: Run locally with Docker
+
+**1. Full local stack (`app` + `ollama` containers):**
+
+```powershell
+# Builds the app, starts Ollama, pulls gemma2:9b (first run only), and serves on port 8501
+docker compose up --build
+```
+
+Open **http://localhost:8501**. Models are saved in the `ollama_data` Docker volume, and uploaded PDFs/index updates persist in `./data`. If you have an NVIDIA GPU configured for Docker, uncomment the `deploy:` GPU block in `docker-compose.yml`.
+
+**2. App container only (using Ollama already installed on your PC, or Groq):**
+
+```powershell
+docker build -t ask-quantnexs .
+
+# Connect to Ollama running on your host machine:
+docker run --rm -p 8501:8501 -e OLLAMA_URL=http://host.docker.internal:11434 ask-quantnexs
+
+# Or use Groq API inside Docker:
+docker run --rm -p 8501:8501 -e GROQ_API_KEY=gsk_your_key_here ask-quantnexs
+```
+
 You can also upload PDFs and rebuild the index from the app's sidebar ("Manage documents").
 
 <details>
@@ -226,6 +249,9 @@ src/llm.py                  Ollama (local) or Groq API (online) call
 src/rag_pipeline.py         ties it all together
 src/verifier.py             optional answer check (off by default)
 .streamlit/secrets.toml.example  template for GROQ_API_KEY on Streamlit Cloud
+Dockerfile                  container image for the Streamlit app
+docker-compose.yml          local multi-container setup (app + Ollama + model pull)
+.dockerignore               excludes venv, caches, and secrets from Docker builds
 evaluation/                 test sets, evaluator, calibration and guard scripts
 tests/                      unit tests for the helper functions
 data/documents/             the 5 knowledge-base PDFs
