@@ -279,6 +279,7 @@ data/documents/             the 5 knowledge-base PDFs
 data/vectorstore/           saved FAISS index (rebuilt by the setup step)
 reports/                    saved evaluation reports (JSON)
 screenshots/                UI screenshots
+"Screen Recording/"         raw unedited local screen-recording clips of the running app
 ```
 
 ## Screenshots
@@ -294,4 +295,5 @@ screenshots/                UI screenshots
 
 - Live hosted app: https://ask-quantnexs-ayushh.streamlit.app/
 - Demo video (3-5 min): [Watch on YouTube](https://youtu.be/UolBXxoMu7o)
+- Raw demo footage: [`Screen Recording/`](Screen%20Recording/) — unedited local screen recordings of the app answering from multiple PDFs, showing source receipts, and refusing both off-topic and absent-fact questions
 - One-page note (what worked, what didn't, what I would improve): [Ask-QuantNexs-note.pdf](Ask-QuantNexs-note.pdf)
