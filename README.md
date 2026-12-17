@@ -14,7 +14,7 @@
 
 **Task 1 (Generative AI) for QuantNexs Technologies** &nbsp;|&nbsp; Author: Ayush
 
-[Demo video](ADD-VIDEO-LINK) &nbsp;|&nbsp; [One-page note](Ask-QuantNexs-note.pdf) &nbsp;|&nbsp; [Results](#-results) &nbsp;|&nbsp; [Run it](#-run-it)
+[Live app](https://ask-quantnexs-ayushh.streamlit.app/) &nbsp;|&nbsp; [Demo video](https://youtu.be/UolBXxoMu7o) &nbsp;|&nbsp; [One-page note](Ask-QuantNexs-note.pdf) &nbsp;|&nbsp; [Results](#-results) &nbsp;|&nbsp; [Run it](#-run-it)
 
 <img src="screenshots/01_answer_with_source.png" alt="Ask QuantNexs answering a question with its source passage" width="900">
 
@@ -292,5 +292,6 @@ screenshots/                UI screenshots
 
 ## Demo and write-up
 
-- Demo video (3-5 min): ADD-VIDEO-LINK
+- Live hosted app: https://ask-quantnexs-ayushh.streamlit.app/
+- Demo video (3-5 min): [Watch on YouTube](https://youtu.be/UolBXxoMu7o)
 - One-page note (what worked, what didn't, what I would improve): [Ask-QuantNexs-note.pdf](Ask-QuantNexs-note.pdf)
